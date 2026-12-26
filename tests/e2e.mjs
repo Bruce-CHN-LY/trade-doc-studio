@@ -28,6 +28,32 @@ const browser = await chromium.launch({
 
 const errors = [];
 try {
+  // Exercise the style nonce added by Tauri in a packaged app. A nonce in
+  // style-src makes its unsafe-inline fallback ineffective for style attributes.
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 920 } });
+  const { app } = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
+  const policy = app.security.csp.replace("style-src 'unsafe-inline'", "style-src 'unsafe-inline' 'nonce-cHJldmlldw=='");
+  const packaged = fs.readFileSync(htmlPath, 'utf8').replace('<style>', '<style nonce="cHJldmlldw==">');
+  await desktop.route('https://studio.test/', route => route.fulfill({
+    contentType: 'text/html; charset=utf-8', headers: { 'Content-Security-Policy': policy }, body: packaged
+  }));
+  await desktop.goto('https://studio.test/');
+  const swatches = await desktop.locator('.look-sw i').evaluateAll(nodes =>
+    nodes.map(el => getComputedStyle(el).backgroundImage));
+  assert.equal(swatches.length, 6);
+  assert(swatches.every(v => v.includes('linear-gradient')), 'All six swatches must show both colors');
+  const checkPreview = async (primary, accent) => {
+    assert.deepEqual(await desktop.evaluate(() => [
+      getComputedStyle(document.querySelector('#miniA4 .mini-th')).backgroundColor,
+      getComputedStyle(document.querySelector('#miniA4 .mini-mast')).borderBottomColor
+    ]), [primary, accent], 'Document preview must render the selected palette');
+  };
+  await desktop.locator('[data-action="homeTheme:industrial-orange"]').click();
+  await checkPreview('rgb(41, 61, 80)', 'rgb(196, 93, 32)');
+  await desktop.locator('[data-home-hex="primary"]').fill('#012345');
+  await checkPreview('rgb(1, 35, 69)', 'rgb(196, 93, 32)');
+  await desktop.close();
+
   const page = await browser.newPage({ viewport: { width: 1440, height: 920 } });
   page.setDefaultTimeout(6000);
   page.on('pageerror', e => errors.push('PAGEERROR: ' + e.message));

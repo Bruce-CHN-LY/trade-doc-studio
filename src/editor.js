@@ -46,7 +46,28 @@ function firmPalette(f){
  const accent=normHex(safe.accent,preset?preset.accent:THEMES[0].accent);
  const tint=mixHex(primary,'#FFFFFF',0.935),rule=mixHex(primary,'#FFFFFF',0.79),foot=mixHex(primary,'#FFFFFF',0.76),sign=mixHex(primary,'#FFFFFF',0.38),muted=mixHex(primary,'#6B7785',0.62),onP=onColor(primary);
  const name=preset?preset.name:'自定义配色';
- return {primary,accent,tint,rule,foot,sign,muted,onP,name,style:`--p:${primary};--a:${accent};--t:${tint};--r:${rule};--f:${foot};--s:${sign};--m:${muted};--on-p:${onP}`}
+ return {primary,accent,tint,rule,foot,sign,muted,onP,name}
+}
+// Packaged WebViews block style attributes under Tauri's style nonce.
+// Carry only validated colors in markup, then set known CSS variables on the DOM.
+function palettePair(pal){
+ return normHex(pal.primary,THEMES[0].primary)+' '+normHex(pal.accent,THEMES[0].accent)
+}
+function paintPaper(el,pal){
+ const colors={p:pal.primary,a:pal.accent,t:pal.tint,r:pal.rule,f:pal.foot,s:pal.sign,m:pal.muted,'on-p':pal.onP};
+ for(const [key,value] of Object.entries(colors))el.style.setProperty('--'+key,value)
+}
+function paintPalettes(root){
+ for(const el of root.querySelectorAll('[data-paper-colors]')){
+  const [primary,accent]=el.dataset.paperColors.split(' ');
+  paintPaper(el,firmPalette({theme:'custom',primary,accent}))
+ }
+ for(const el of root.querySelectorAll('[data-swatch-colors],[data-ui-colors]')){
+  const prefix=el.dataset.uiColors?'--u':'--s';
+  const [primary,accent]=(el.dataset.uiColors||el.dataset.swatchColors).split(' ');
+  el.style.setProperty(prefix+'p',primary);
+  el.style.setProperty(prefix+'a',accent)
+ }
 }
 const STORAGE_KEY='export_doc_studio_v1';
 const UI_THEMES=[
@@ -244,7 +265,7 @@ function identity(){
   card='<div class="entity-card">'+
    '<div class="entity-card-top">'+logoEl+'<div class="entity-card-info"><strong>'+esc(curF[6]||curF[7]||'未命名企业')+'</strong><span>'+esc(curF[6]?curF[7]:curF[8])+'</span></div></div>'+
    '<div class="entity-card-meta">'+
-    '<span class="meta-chip"><i class="cdot" style="--sp:'+pal.primary+';--sa:'+pal.accent+'"></i>'+esc(pal.name)+'</span>'+
+    '<span class="meta-chip"><i class="cdot" data-swatch-colors="'+palettePair(pal)+'"></i>'+esc(pal.name)+'</span>'+
     '<span class="meta-chip '+(hasBank?'ok':'warn')+'">'+(hasBank?'银行已配':'银行待完善')+'</span>'+
     (hasSeal?'<span class="meta-chip ok">公章启用</span>':'')+
     (hasSig?'<span class="meta-chip ok">签名启用</span>':'')+
@@ -349,6 +370,7 @@ window.addEventListener('resize',sizeNames);
 function editor(){
  const e=$('editor'),pos=e.scrollTop;
  e.innerHTML=identity()+customer()+products()+details()+terms()+shipSection()+'<p class="caption">企业库、客户库与商品库集中维护；保存订单时自动冻结当时快照，避免日后改库串改历史单据。</p>';
+ paintPalettes(e);
  sizeNames();e.scrollTop=pos;updateTop()
 }
 function updateTop(){
@@ -419,7 +441,7 @@ function archiveCurrentOrder(quiet=false){
  return snap
 }
 function notify(s){clearTimeout(task);$('toast').textContent=s;$('toast').hidden=false;task=setTimeout(()=>$('toast').hidden=true,3200)}
-function show(title,body){$('modalTitle').textContent=title;$('content').innerHTML=body;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
+function show(title,body){$('modalTitle').textContent=title;$('content').innerHTML=body;paintPalettes($('content'));if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0}
 function closeModal(){$('modal').close();editRow=-1}
 function changed(full=false){dirty=true;saveLocal();if(appMode!=='editor')return;if(full)editor();else updateTop();paint()}
 
@@ -433,7 +455,7 @@ function profiles(){
    '<button type="button" data-action="'+(inEd?'pickFirmForOrder:':'editFirmForm:')+esc(x.id)+'" class="profile '+(isSel?'active':'')+'" style="padding:8px 6px">'+
     (x.logo?'<img src="'+esc(x.logo)+'" alt="">':ic('Building2'))+
     '<span>'+esc(x[6]||x[7]||'未命名企业')+'<small>'+esc(x[7]||pal.name)+'</small></span>'+
-    '<i class="profile-dot" title="'+pal.name+'" style="--sp:'+pal.primary+';--sa:'+pal.accent+'"></i>'+
+    '<i class="profile-dot" title="'+pal.name+'" data-swatch-colors="'+palettePair(pal)+'"></i>'+
     (isSel?ic('Check'):'')+
    '</button>'+
    '<button type="button" class="cust-del" title="编辑企业" aria-label="编辑企业" data-action="editFirmForm:'+esc(x.id)+'">'+ic('Pencil')+'</button>'+
@@ -459,7 +481,7 @@ function firmSealBoxHtml(){
 }
 function firmThemeHtml(){
  const f=draftFirm||blankFirm(),pal=firmPalette(f);
- const dots=THEMES.map(t=>'<button type="button" class="swatch '+(f.theme===t.id?'active':'')+'" data-action="dfTheme:'+t.id+'" title="'+t.name+'"><i class="dot" style="--sp:'+t.primary+';--sa:'+t.accent+'"></i><span>'+t.name+'</span></button>').join('');
+ const dots=THEMES.map(t=>'<button type="button" class="swatch '+(f.theme===t.id?'active':'')+'" data-action="dfTheme:'+t.id+'" title="'+t.name+'"><i class="dot" data-swatch-colors="'+palettePair(t)+'"></i><span>'+t.name+'</span></button>').join('');
  const custom=draftFirmCustomColor?'<div class="custom-colors"><label class="color-field"><span>主色</span><div class="color-ctrl"><input type="color" data-dfcolor="primary" value="'+pal.primary.toLowerCase()+'"><input type="text" data-dfhex="primary" maxlength="7" value="'+pal.primary+'"></div></label><label class="color-field"><span>辅助色</span><div class="color-ctrl"><input type="color" data-dfcolor="accent" value="'+pal.accent.toLowerCase()+'"><input type="text" data-dfhex="accent" maxlength="7" value="'+pal.accent+'"></div></label></div>':'';
  return '<div class="theme-box" style="margin-top:8px;padding-top:10px"><div class="theme-head"><strong>'+ic('Palette')+'单证配色 <span class="cur-name" id="dfThemeName">'+pal.name+'</span></strong>'+link('dfToggleCustom',draftFirmCustomColor?'收起自定义':'自定义','SlidersHorizontal','mute')+'</div><div class="swatches">'+dots+'</div>'+custom+'</div>';
 }
@@ -754,13 +776,13 @@ document.addEventListener('click',e=>{
  case 'dfTheme':{
   captureDraftFirmInputs();
   const t=THEMES.find(x=>x.id===k);
-  if(t&&draftFirm){draftFirm.theme=t.id;draftFirm.primary=t.primary;draftFirm.accent=t.accent;const w=$('firmThemeWrap');if(w)w.innerHTML=firmThemeHtml()}
+  if(t&&draftFirm){draftFirm.theme=t.id;draftFirm.primary=t.primary;draftFirm.accent=t.accent;const w=$('firmThemeWrap');if(w){w.innerHTML=firmThemeHtml();paintPalettes(w)}}
   break
  }
  case 'dfToggleCustom':{
   captureDraftFirmInputs();
   draftFirmCustomColor=!draftFirmCustomColor;
-  const w=$('firmThemeWrap');if(w)w.innerHTML=firmThemeHtml();
+  const w=$('firmThemeWrap');if(w){w.innerHTML=firmThemeHtml();paintPalettes(w)};
   break
  }
  case 'submitFirmForm':{
@@ -1000,12 +1022,12 @@ document.addEventListener('input',e=>{
    const matched=THEMES.find(x=>x.primary===state.firms[idx].primary&&x.accent===state.firms[idx].accent);
    state.firms[idx].theme=matched?matched.id:'custom';
    const pal=firmPalette(state.firms[idx]);nextP=pal.primary;nextA=pal.accent;
-   const mini=$('miniA4');if(mini)mini.setAttribute('style',pal.style);
+   const mini=$('miniA4');if(mini)paintPaper(mini,pal);
    document.querySelectorAll('.look-sw').forEach(b=>b.classList.toggle('active',b.dataset.action==='homeTheme:'+state.firms[idx].theme));
   }else{
    if(role==='primary')nextP=hex.toUpperCase();else nextA=hex.toUpperCase();
    const pal=firmPalette({...blankFirm(),theme:'custom',primary:nextP,accent:nextA});
-   const mini=$('miniA4');if(mini)mini.setAttribute('style',pal.style);
+   const mini=$('miniA4');if(mini)paintPaper(mini,pal);
   }
   const other=document.querySelector(fromText?'[data-home-color="'+role+'"]':'[data-home-hex="'+role+'"]');
   if(other)other.value=fromText?hex.toLowerCase():hex.toUpperCase();

@@ -89,7 +89,7 @@ function documents(t,s=stats(t)){
  '<div class="meta">'+lbl(({QT:'QUOTE',PI:'PI',CI:'INVOICE',PL:'PACKING LIST'})[t]+' NUMBER',f(d[3]))+lbl(pl?'INVOICE NUMBER':'CONTRACT NUMBER',f(pl?21:19))+lbl('ISSUE DATE',f(d[4]))+lbl('ORIGIN',f(20))+lbl(pre?'VALID UNTIL':pl?'PACKAGING':'CURRENCY',pre?f(d[5]):pl?f(41):code)+'</div>'+
  '<div class="parties"><div><h3>'+(pl?'CONSIGNEE':qt?'QUOTED TO':'BILL TO')+'</h3><b>'+(pl?or(38,15):f(15))+'</b><p>'+(pl?or(39,16):f(16))+'</p></div><div><h3>'+(qt?'SUPPLIER':'SHIPPER')+'</h3><b>'+(qt?f(7):or(17,7))+'</b><p>'+(qt?f(8):or(18,8))+'</p></div></div>';
  const cols=tableCols(pl,hasImg,hasHs,code);
- const th='<table><colgroup>'+cols.widths.map(v=>'<col style="width:'+v+'%">').join('')+'</colgroup><thead><tr>'+cols.labels.map((v,i)=>'<th class="col-'+cols.aligns[i]+'">'+v+'</th>').join('')+'</tr></thead><tbody>';
+ const th='<table><colgroup>'+cols.widths.map(v=>'<col width="'+v+'%">').join('')+'</colgroup><thead><tr>'+cols.labels.map((v,i)=>'<th class="col-'+cols.aligns[i]+'">'+v+'</th>').join('')+'</tr></thead><tbody>';
  const dec=curInfo(code).dec;
  let rows=items.map((x,i)=>{
   const descBase=esc(x.name||'—').replace(/\s*(\([^()]*[×*][^()]*\))/g,'<span class="spec">$1</span>');
@@ -134,10 +134,11 @@ function documents(t,s=stats(t)){
  if(!empty(p.bankAddr))bankRows.push(['Bank Add.',f('bankAddr')]);
  bankRows.push(['Account no.',f(12)],['SWIFT',f(13)]);
  const tail='<div class="ending">'+summary+terms+'<div class="bank"><div><h3>'+(qt?'QUOTATION NOTES':pl?'PACKING DETAILS':'BANK DETAILS')+'</h3>'+(qt||pl?'<p>'+ (qt?esc(p[34]||'—'):'Dimensions in cm. Weights in kg. Volume in m³.<br>A dash indicates unconfirmed packing data.')+'</p>':'<dl>'+bankRows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl>')+'</div><div class="sign"><h3>AUTHORIZED SIGNATURE</h3><div class="sign-pad">'+sigImg+stampImg+'</div><small>Signature and company seal</small></div></div></div>';
- const begin=short=>'<article class="paper '+t.toLowerCase()+(short?' short':'')+(state.draft?'':' formal')+'" style="'+pal.style+'"><div class="flow">'+head+th;
+ const begin=short=>'<article class="paper '+t.toLowerCase()+(short?' short':'')+(state.draft?'':' formal')+'" data-paper-colors="'+palettePair(pal)+'"><div class="flow">'+head+th;
  const foot=(i,n)=>'<footer><span>'+esc(p[9])+'</span><b>'+t+'　　 '+(i+1)+'　/　'+n+'</b></footer></article>';
  const mount=$('measure');
  mount.innerHTML=begin(false)+rows.join('')+'</tbody></table>'+tail+'</div></article>';
+ paintPalettes(mount);
  const paper=mount.firstElementChild;
  let rowEls=[...paper.querySelectorAll('tbody tr')],heights=rowEls.map(e=>e.getBoundingClientRect().height),used=heights.reduce((x,y)=>x+y,0),bottom=paper.querySelector('.ending').getBoundingClientRect().height;
  const avail=()=>1032-(paper.querySelector('tbody').getBoundingClientRect().top-paper.getBoundingClientRect().top);
@@ -173,6 +174,7 @@ function go(i){let w=$('pages').children[i];if(w)board.scrollTo({top:w.getBoundi
 function paint(reset=false){
  let s=stats(active);let doc=documents(active,s);pages=doc.html;
  $('pages').innerHTML=pages.map(h=>'<div class="wrap">'+h+'</div>').join('');
+ paintPalettes($('pages'));
  if(reset)board.scrollTo(0,0);
  layout();$('total').innerHTML=s.pl?fmt(s.sum('pkg'),0)+' <small>件</small>':'<small>'+s.code+'</small>'+fmtMoney(s.total,s.code);
  const errs=s.alerts.filter(a=>a.level==='err').length,warns=s.alerts.filter(a=>a.level==='warn').length;
@@ -200,6 +202,6 @@ $('export').onclick=e=>{e.stopPropagation();$('wordMenu').hidden=true;$('printMe
 document.addEventListener('click',e=>{if(!e.target.closest('.menuwrap')){$('printMenu').hidden=true;$('wordMenu').hidden=true}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').open){$('printMenu').hidden=true;$('wordMenu').hidden=true;full(false)}});
 let printAll=false;
-function prepare(){let a=(printAll?Object.keys(docs):[active]).map(t=>documents(t));$('printArea').innerHTML=a.map(d=>d.html.join('')).join('');return !a.some(d=>d.tooTall)}
+function prepare(){let a=(printAll?Object.keys(docs):[active]).map(t=>documents(t));$('printArea').innerHTML=a.map(d=>d.html.join('')).join('');paintPalettes($('printArea'));return !a.some(d=>d.tooTall)}
 async function printNow(all){$('printMenu').hidden=true;printAll=all;if(!prepare()){printAll=false;notify('有内容超出页面，请缩短过长的说明再试');return}await Promise.all([...$('printArea').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));window.print();printAll=false}
 $('one').onclick=()=>printNow(false);$('all').onclick=()=>printNow(true);window.onbeforeprint=()=>{if(!$('printArea').childElementCount)prepare()};window.onafterprint=()=>{$('printArea').replaceChildren();printAll=false};

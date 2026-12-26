@@ -119,7 +119,7 @@ function miniDocPreviewHtml(){
  const logo=hasFirm&&f.logo?'<img src="'+esc(f.logo)+'" alt="">':'<div class="mini-logo-ph">LOGO</div>';
  const sig=hasFirm&&f.signature&&f.showSignature?'<img class="msig" src="'+esc(f.signature)+'" alt="">':'';
  const seal=hasFirm&&f.stamp&&f.showStamp?'<img class="mseal" src="'+esc(f.stamp)+'" alt="">':'';
- return '<div class="mini-a4" id="miniA4" style="'+pal.style+'">'+
+ return '<div class="mini-a4" id="miniA4" data-paper-colors="'+palettePair(pal)+'">'+
   '<div class="mini-mast">'+logo+'<div class="mini-who"><strong>'+cn+'</strong><span>'+en+'</span>'+ag+'</div><div class="mini-kind"><b>QUOTATION</b>'+(state.draft?'<em>DRAFT</em>':'')+'</div></div>'+
   '<div class="mini-meta"><div><span>QUOTE NO.</span><b>QT-YYYYMMDD-01</b></div><div><span>DATE</span><b>'+todayStr()+'</b></div><div style="text-align:right"><span>CURRENCY</span><b>'+esc(state.currency)+'</b></div></div>'+
   '<div class="mini-parties"><div><h5>QUOTED TO</h5><p></p><p></p></div><div><h5>SUPPLIER</h5><p></p><p></p></div></div>'+
@@ -142,8 +142,8 @@ function renderAppearanceCard(){
  const firmOpts=hasFirm
   ?'<select id="homeFirmSel" class="look-firm-sel" aria-label="选择要配色的企业">'+state.firms.map((x,i)=>'<option value="'+i+'"'+(i===(state.org>=0?state.org:0)?' selected':'')+'>'+esc(x[6]||x[7]||'未命名企业')+'</option>').join('')+'</select>'
   :'<button type="button" class="btn" style="height:30px;padding:0 10px;font-size:12px" data-action="newFirmForm">'+ic('Plus')+'先添加企业抬头</button>';
- const sw=THEMES.map(t=>'<button type="button" class="look-sw'+(activeThemeId===t.id?' active':'')+'" data-action="homeTheme:'+t.id+'" title="'+t.name+'（'+t.primary+' / '+t.accent+'）"><i style="--sp:'+t.primary+';--sa:'+t.accent+'"></i><span>'+t.name+'</span></button>').join('');
- const saved=(state.savedUiThemes||[]).length?'<div class="look-saved"><small>已存预设：</small>'+state.savedUiThemes.map(t=>'<span class="saved-th"><button type="button" class="st-pick" data-action="homeSavedTheme:'+esc(t.id)+'"><i style="--up:'+t.primary+';--ua:'+t.accent+'"></i>'+esc(t.name)+'</button><button type="button" class="st-x" title="删除预设" data-action="delHomeTheme:'+esc(t.id)+'">×</button></span>').join('')+'</div>':'';
+ const sw=THEMES.map(t=>'<button type="button" class="look-sw'+(activeThemeId===t.id?' active':'')+'" data-action="homeTheme:'+t.id+'" title="'+t.name+'（'+t.primary+' / '+t.accent+'）"><i data-swatch-colors="'+palettePair(t)+'"></i><span>'+t.name+'</span></button>').join('');
+ const saved=(state.savedUiThemes||[]).length?'<div class="look-saved"><small>已存预设：</small>'+state.savedUiThemes.map(t=>'<span class="saved-th"><button type="button" class="st-pick" data-action="homeSavedTheme:'+esc(t.id)+'"><i data-ui-colors="'+palettePair(t)+'"></i>'+esc(t.name)+'</button><button type="button" class="st-x" title="删除预设" data-action="delHomeTheme:'+esc(t.id)+'">×</button></span>').join('')+'</div>':'';
  return '<div class="look-card">'+
   '<div class="look-head"><h2>'+ic('Palette')+'单证与界面外观</h2><div class="look-head-right">'+
    '<button type="button" class="draft-pill'+(state.draft?' is-draft':'')+'" data-action="toggleDraftHome"><i></i>'+(state.draft?'草稿 · DRAFT':'正式版')+'</button>'+
@@ -205,6 +205,7 @@ function renderHome(){
   '</div></div>'+
   (recent.length?'<div class="proj-list">'+recent.map(o=>renderOrderRow(o,true)).join('')+'</div>':'<div class="empty-box">'+ic('FolderOpen')+'<p>全新空白工作台已就绪。可先在上方「企业库 / 客户库」建好基础档案，再点击「新建空白订单」开始第一笔业务。</p></div>')+
   '</div></div>'
+ paintPalettes(el);
 }
 function renderOrdersPage(){
  const el=$('ordersView');if(!el)return;
@@ -355,8 +356,8 @@ function catImgBoxHtml(){
 function uiThemeModal(){
  const ut=state.uiTheme||UI_THEMES[0];
  const curP=normHex(ut.primary,UI_THEMES[0].primary),curA=normHex(ut.accent,UI_THEMES[0].accent);
- const presets=UI_THEMES.map(t=>'<button type="button" class="ui-sw'+(ut.id===t.id?' active':'')+'" data-action="pickUiTheme:'+t.id+'"><i style="--up:'+t.primary+';--ua:'+t.accent+'"></i><span>'+t.name+'</span></button>').join('');
- const saved=(state.savedUiThemes||[]).length?'<h4>我保存的自定义配色</h4><div class="saved-themes">'+state.savedUiThemes.map(t=>'<span class="saved-th"><button type="button" class="st-pick" data-action="pickUiTheme:'+esc(t.id)+'"><i style="--up:'+t.primary+';--ua:'+t.accent+'"></i>'+esc(t.name)+'</button><button type="button" class="st-x" title="删除预设" data-action="delSavedTheme:'+esc(t.id)+'">×</button></span>').join('')+'</div>':'';
+ const presets=UI_THEMES.map(t=>'<button type="button" class="ui-sw'+(ut.id===t.id?' active':'')+'" data-action="pickUiTheme:'+t.id+'"><i data-ui-colors="'+palettePair(t)+'"></i><span>'+t.name+'</span></button>').join('');
+ const saved=(state.savedUiThemes||[]).length?'<h4>我保存的自定义配色</h4><div class="saved-themes">'+state.savedUiThemes.map(t=>'<span class="saved-th"><button type="button" class="st-pick" data-action="pickUiTheme:'+esc(t.id)+'"><i data-ui-colors="'+palettePair(t)+'"></i>'+esc(t.name)+'</button><button type="button" class="st-x" title="删除预设" data-action="delSavedTheme:'+esc(t.id)+'">×</button></span>').join('')+'</div>':'';
  show('系统界面配色','<p class="caption">控制整个工作台（首页、按钮、导航、高亮标签）的主题色，可自定义并保存为你的专属预设。</p><div class="ui-swatches">'+presets+'</div>'+saved+'<h4>自定义配色</h4><div class="custom-colors"><label class="color-field"><span>主色（按钮 / 高亮）</span><div class="color-ctrl"><input type="color" data-uicolor="primary" value="'+curP.toLowerCase()+'"><input type="text" data-uihex="primary" maxlength="7" value="'+curP+'"></div></label><label class="color-field"><span>渐变辅色（首页主卡）</span><div class="color-ctrl"><input type="color" data-uicolor="accent" value="'+curA.toLowerCase()+'"><input type="text" data-uihex="accent" maxlength="7" value="'+curA+'"></div></label></div><div class="ord-toolbar" style="margin-top:12px;margin-bottom:0"><div class="cust-search" style="margin:0"><input id="newThemeName" style="padding-left:11px" placeholder="给当前配色起个名字，如：经典红蓝"></div><button type="button" class="btn primary" data-action="saveUiTheme">保存为预设</button></div><div class="form-acts">'+(state.firms.length?action('syncUiFromFirm','跟随当前企业单证配色',''):'')+action('done','完成','')+'</div>')
 }
 function customerFormModal(id=''){
