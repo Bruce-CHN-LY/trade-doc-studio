@@ -120,12 +120,10 @@ npx tauri dev
 
 ## [Contributors](https://github.com/Bruce-CHN-LY/trade-doc-studio/graphs/contributors)
 
-项目由 [Bruce](https://github.com/Bruce-CHN-LY) 维护，[OpenAI Codex](https://openai.com/codex/) 和 [Google Gemini](https://gemini.google.com/) 参与辅助开发。
+项目由 [Bruce](https://github.com/Bruce-CHN-LY) 维护，以下 AI 助手参与辅助开发：
 
-## 贡献者（Contributors）
-
-- **[@Bruce-CHN-LY](https://github.com/Bruce-CHN-LY)** — 项目发起人、产品设计与方向规划。
-- **Antigravity（Google DeepMind）** — AI 工程助手（Tauri 2 / Rust / SQLite 架构搭建、前端重构、E2E 测试、双平台 CI/CD 与文档编写）。
+- **[OpenAI Codex](https://openai.com/codex/)** — 早期交互原型设计与实现。
+- **[Google Gemini](https://gemini.google.com/) / Antigravity（Google DeepMind）** — Tauri 2 / Rust / SQLite 桌面架构搭建、前端重构、E2E 测试、双平台 CI/CD 与文档编写。
 
 ## 开源协议
 

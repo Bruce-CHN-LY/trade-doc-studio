@@ -118,12 +118,10 @@ Pushing to `main` or creating a `v*` tag triggers `.github/workflows/build.yml` 
 
 ## [Contributors](https://github.com/Bruce-CHN-LY/trade-doc-studio/graphs/contributors)
 
-Maintained by [Bruce](https://github.com/Bruce-CHN-LY) with assistance from [OpenAI Codex](https://openai.com/codex/) and [Google Gemini](https://gemini.google.com/).
+Maintained by [Bruce](https://github.com/Bruce-CHN-LY) with assistance from:
 
-## Contributors
-
-- **[@Bruce-CHN-LY](https://github.com/Bruce-CHN-LY)** — Creator, product design & direction.
-- **Antigravity (Google DeepMind)** — AI engineering assistant (Tauri 2 / Rust / SQLite architecture, frontend refactoring, E2E testing, CI/CD workflow & documentation).
+- **[OpenAI Codex](https://openai.com/codex/)** — Initial prototype design & implementation.
+- **[Google Gemini](https://gemini.google.com/) / Antigravity (Google DeepMind)** — Tauri 2 / Rust / SQLite desktop architecture, frontend refactoring, E2E testing, CI/CD workflow & documentation.
 
 ## License
 
