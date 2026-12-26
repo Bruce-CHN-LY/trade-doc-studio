@@ -120,6 +120,11 @@ Pushing to `main` or creating a `v*` tag triggers `.github/workflows/build.yml` 
 
 Maintained by [Bruce](https://github.com/Bruce-CHN-LY) with assistance from [OpenAI Codex](https://openai.com/codex/) and [Google Gemini](https://gemini.google.com/).
 
+## Contributors
+
+- **[@Bruce-CHN-LY](https://github.com/Bruce-CHN-LY)** — Creator, product design & direction.
+- **Antigravity (Google DeepMind)** — AI engineering assistant (Tauri 2 / Rust / SQLite architecture, frontend refactoring, E2E testing, CI/CD workflow & documentation).
+
 ## License
 
 This project is open-source software licensed under the [MIT License](LICENSE).
