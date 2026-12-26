@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src ipc: http://ipc.localhost https://ipc.localhost; style-src 'unsafe-inline'; img-src data: blob:; frame-src blob:; object-src blob:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>外贸单证工作台 · Export Doc Studio</title>
+<style>/*CSS*/</style>
+</head>
+<body data-mode="home">
+<header class="appbar">
+<button type="button" class="brand brand-btn" data-action="goHome" title="返回主界面">[Home]<span>外贸单证工作台</span></button>
+<button type="button" class="btn back-home-btn" id="backHome" data-action="goHome" title="返回主界面（首页）" hidden>[ArrowLeft]<span>返回首页</span></button>
+<div class="order" id="orderMetaWrap" hidden>
+ <span id="ordername"></span>
+ <select id="statusSel" class="st-select-top" aria-label="订单状态"><option value="quoting">报价中</option><option value="signed">已签约</option><option value="pending_ship">待出货</option><option value="customs">已报关</option><option value="done">已完结</option></select>
+ <span id="badge"></span>
+</div>
+<div class="tools">
+<button type="button" class="btn naked" id="storageBtn" data-action="storageModal" title="查看或更换数据存储与订单档案总目录">[HardDrive]<span>数据目录</span></button>
+<button type="button" class="btn naked" id="uiThemeBtn" data-action="uiThemeModal" title="切换或自定义整个软件界面配色">[Palette]<span>界面配色</span></button>
+<div id="headerLibBtns" class="lib-top-btns">
+ <button type="button" class="btn naked" data-action="goOrders">[LayoutGrid]<span>订单管理</span></button>
+ <button type="button" class="btn naked" data-action="firms">[Building2]<span>企业库</span></button>
+ <button type="button" class="btn naked" data-action="customers">[BookUser]<span>客户库</span></button>
+ <button type="button" class="btn naked" data-action="catalog">[Boxes]<span>商品库</span></button>
+</div>
+<button class="btn naked" id="newOrder" title="新建空白订单或引用旧单新建" hidden>[FilePlus2]<span>新建</span></button>
+<button id="open" class="btn naked" title="导入 JSON 整库备份或四单参数 Excel">[FolderOpen]<span>导入</span></button>
+<button id="save" class="btn" title="保存当前订单到数据库并同步订单文件夹" hidden>[Save]<span>保存订单</span></button>
+<div class="menuwrap" id="wordBtnWrap" hidden><button class="btn" id="wordBtn" title="导出可编辑 Word (.docx) 或正式 Excel (.xlsx)">[FileDown]<span>导出文档</span>[ChevronDown]</button>
+<div class="popup" id="wordMenu" hidden><div class="menu-group">可编辑 Word (.docx)</div><button id="wordOne">[FileText]当前单据 (.docx)</button><button id="wordAll">[Files]全部四单打包 (.zip)</button><div class="menu-sep"></div><div class="menu-group">正式 Excel (.xlsx · 含公式)</div><button id="xlsxOne">[FileSpreadsheet]当前单据 (.xlsx)</button><button id="xlsxAll">[Files]四单合一工作簿 (.xlsx)</button><div class="menu-sep"></div><label class="menu-chk"><input type="checkbox" id="autoArchiveChk">顺手归档到本单 01_单证文件/</label><div class="menu-sep"></div><button id="exportJson">[Save]备份整库草稿 (.json)</button></div></div>
+<div class="menuwrap" id="printBtnWrap" hidden><button class="btn primary" id="export">[Printer]<span>打印 / PDF</span>[ChevronDown]</button>
+<div class="popup" id="printMenu" hidden><button id="one">[FileText]当前单据</button><button id="all">[Files]全部四种单据</button><small>在打印窗口选择“另存为 PDF”</small></div></div>
+</div>
+</header>
+<section id="homeView" class="page-view" aria-label="工作台首页"></section>
+<section id="ordersView" class="page-view" aria-label="订单管理"></section>
+<div id="mobileTabs"><button data-v="edit" class="sel">填写资料</button><button data-v="preview">单据预览</button></div>
+<main id="main" data-view="edit">
+<aside id="editor" aria-label="编辑单据资料"></aside>
+<section id="viewer" aria-label="单据预览">
+<div class="bar">
+<nav id="tabs"></nav>
+<div class="bar-right">
+<button id="draftToggle" class="draft-pill" type="button" data-action="toggleDraft" title="切换单证上的 DRAFT 草稿标记"></button>
+<div class="zoom">
+<button id="out" class="sq" aria-label="缩小">[Minus]</button><button id="pct" title="恢复默认缩放"></button><button id="in" class="sq" aria-label="放大">[Plus]</button>
+<i></i><button id="fit" class="sq" title="显示整页" aria-label="适应页面">[Scan]</button><button id="full" class="sq" title="展开预览" aria-label="展开预览">[Maximize2]</button>
+</div>
+</div>
+</div>
+<div class="board" id="board"><div id="pages"></div></div>
+<div id="archivePanel" aria-label="订单档案与附件"></div>
+<div id="status"><span class="live"><b></b>实时预览</span><span id="size">A4 纵向</span><div id="navPages"><button class="sq" id="prev" aria-label="上一页">[ChevronLeft]</button><span id="count"></span><button class="sq" id="next" aria-label="下一页">[ChevronRight]</button></div><button id="check" class="link">[ListChecks]<span id="checkText"></span></button></div>
+</section>
+</main>
+<dialog id="modal"><div class="dhead"><strong id="modalTitle"></strong><button class="sq" aria-label="关闭" id="close">[X]</button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div><div id="measure"></div><div id="printArea"></div>
+<input id="logo" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="firmLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="firmStampFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="firmSigFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="stampFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="sigFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="custLogoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="catImgFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="itemImgFile" type="file" accept="image/png,image/jpeg,image/webp" hidden><input id="archFileInput" type="file" multiple hidden><input id="file" type="file" accept=".json,.xlsx" hidden>
+<script>
+const arts=__ART__;
+/*JS*/
+</script>
+</body></html>

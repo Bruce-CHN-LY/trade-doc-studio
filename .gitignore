@@ -1,0 +1,28 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+
+# Local business data & backups (NEVER commit real customer/bank/seal data)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.json.bak
+backup-*.json
+单证工作台备份-*.json
+order.json
+draft.json
+assets/
+外贸订单档案/
+
+# Test outputs
+tests/out/
+*.png.tmp
