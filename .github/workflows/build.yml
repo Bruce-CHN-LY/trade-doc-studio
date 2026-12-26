@@ -69,7 +69,8 @@ jobs:
         run: |
           npx tauri build --target aarch64-apple-darwin --bundles app,dmg
           binary="release/bundle/macos/Export Doc Studio.app/Contents/MacOS/trade-doc-studio"
-          lipo "src-tauri/target/universal-apple-darwin/$binary" -verify_arch arm64 x86_64
+          lipo "src-tauri/target/universal-apple-darwin/$binary" -verify_arch arm64
+          lipo "src-tauri/target/universal-apple-darwin/$binary" -verify_arch x86_64
           test "$(lipo -archs "src-tauri/target/aarch64-apple-darwin/$binary")" = arm64
 
       - name: Upload Apple Silicon installer
