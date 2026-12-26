@@ -5,14 +5,30 @@
 > A lightweight, offline-first desktop studio for export trade documentation and order archiving — designed as the core foundation that can evolve into a full-featured foreign-trade ERP by integrating business workflows and CRM.
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(Universal)-245BD8)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(ARM64%20%2B%20Universal)-245BD8)
 ![Stack](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%202%20%2B%20SQLite-192E40)
 ![UI](https://img.shields.io/badge/Frontend-Vanilla%20HTML%2FCSS%2FJS%20%2B%20Lucide-20866B)
 ![Status](https://img.shields.io/badge/Status-v0.1.1%20Built-059669)
 
 ---
 
-On macOS, v0.1.1 fixes a freeze when choosing a data folder or opening Save As. Cancelling a folder change keeps the current workspace open.
+On macOS, v0.1.1 fixes a freeze when choosing a data folder or opening Save As. Cancelling a folder change keeps the current workspace open. Color swatches and the live document preview now reflect the selected theme.
+
+## Download and install
+
+| Device | Download v0.1.1 |
+| --- | --- |
+| Apple Silicon Mac (M series) | [macOS ARM64 · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-arm64.dmg) |
+| Intel Mac or a mix of Intel and Apple Silicon Macs | [macOS Universal · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-universal.dmg) |
+| Windows x64 | [EXE](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.exe) · [MSI](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.msi) |
+
+On a Mac, open **Apple menu → About This Mac** to check your chip or processor. Quit the old version, open the DMG and drag **Export Doc Studio** to Applications. Choose a dedicated data folder on first launch. If prompted after an upgrade, select your existing data folder.
+
+On Windows, run the EXE for a standard installation or use the MSI for managed deployment.
+
+The installers have no commercial code signature. The macOS builds are unnotarized. Your system may display a warning. Check the download source and verify the file against the [SHA-256](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/SHA256SUMS.txt) checksums.
+
+[Release notes](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/tag/v0.1.1)
 
 ## Overview
 
@@ -55,7 +71,7 @@ Built with clean separation between master data, document rendering, and order s
 - **Per-Order File Archive**
   - 4-category drag-and-drop archive with in-app image/PDF preview, *Save As*, and delete — backed by real disk folders + SQLite on desktop (with IndexedDB fallback in browser preview mode).
 - **Dual-Platform CI Builds**
-  - GitHub Actions automatically builds **Windows (`.exe` / `.msi`)** and **macOS Universal (`.dmg`, arm64 + x64)** installers.
+  - GitHub Actions automatically builds **Windows (`.exe` / `.msi`)** and **macOS ARM64 and Universal (`.dmg`)** installers.
 
 ## Roadmap: Toward a Full Foreign-Trade ERP
 
@@ -94,7 +110,7 @@ trade-doc-studio/
 │   ├── icons/                 # Cross-platform app icons
 │   └── src/lib.rs             # SQLite, real order folders, path safety & dialogs
 ├── tests/e2e.mjs              # Playwright end-to-end tests
-└── .github/workflows/build.yml # Windows + macOS Universal CI build
+└── .github/workflows/build.yml # Windows + macOS ARM64 / Universal CI builds
 ```
 
 ## Development & CI Builds
@@ -109,7 +125,7 @@ npx tauri icon src-tauri/icons/app-icon.png
 npx tauri dev
 ```
 
-Pushing to `main` or creating a `v*` tag triggers `.github/workflows/build.yml` to build Windows (`.exe` / `.msi`) and macOS Universal (`.dmg`) installers automatically.
+Pushing to `main` or creating a `v*` tag triggers `.github/workflows/build.yml` to build Windows (`.exe` / `.msi`) and macOS ARM64 and Universal (`.dmg`) installers automatically. The default macOS runner is `macos-latest`. Manual builds can select `macos-15-intel`. CI verifies the CPU architectures of both Mac apps.
 
 ## Privacy & Security Note
 

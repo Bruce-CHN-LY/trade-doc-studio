@@ -5,14 +5,30 @@
 > 轻量级离线外贸出口单证与订单档案桌面工具，面向未来可扩展为集成业务流程与 CRM 的完整外贸 ERP 系统。
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(Universal)-245BD8)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(ARM64%20%2B%20Universal)-245BD8)
 ![Stack](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%202%20%2B%20SQLite-192E40)
 ![UI](https://img.shields.io/badge/Frontend-Vanilla%20HTML%2FCSS%2FJS%20%2B%20Lucide-20866B)
 ![Status](https://img.shields.io/badge/Status-v0.1.1%20Built-059669)
 
 ---
 
-v0.1.1 修复了 macOS 选择数据目录或打开“另存为”时可能卡死的问题。取消更换目录时，工作台会保留当前编辑内容。
+v0.1.1 修复了 macOS 选择数据目录或打开“另存为”时可能卡死的问题。取消更换目录时，工作台会保留当前编辑内容。“单证与界面外观”中的色块和单证预览已恢复实时配色。
+
+## 下载与安装
+
+| 设备 | 直接下载 v0.1.1 |
+| --- | --- |
+| 搭载 Apple 芯片的 Mac（M 系列） | [macOS ARM64 · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-arm64.dmg) |
+| Intel Mac 或需要兼容两种芯片的 Mac | [macOS Universal · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-universal.dmg) |
+| Windows x64 | [EXE](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.exe) · [MSI](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.msi) |
+
+在 Mac 的苹果菜单中打开“关于本机”，查看芯片或处理器。退出旧版，打开 DMG，把 **Export Doc Studio** 拖入“应用程序”。首次使用时选择独立的数据目录，升级后如需重新选择，请指向原来的数据目录。
+
+Windows 用户可直接运行 EXE。批量部署可选 MSI。
+
+这些安装包未使用商业证书签名，macOS 版本未经 Apple 公证。系统可能会显示安全提示。请核对下载来源与 [SHA-256](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/SHA256SUMS.txt) 校验值。
+
+[发行说明](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/tag/v0.1.1)
 
 ## 项目简介
 
@@ -55,7 +71,7 @@ v0.1.1 修复了 macOS 选择数据目录或打开“另存为”时可能卡死
 - **订单档案附件管理**
   - 四分类拖拽上传（`01_单证文件` / `02_客户合同` / `03_报关资料` / `04_其他附件`），支持图片与 PDF 在线预览、另存为及删除；桌面版直接读写硬盘真实文件，浏览器预览模式自动回退至 IndexedDB。
 - **双平台自动构建**
-  - 通过 GitHub Actions 自动产出 **Windows（`.exe` / `.msi`）** 与 **macOS 通用版（`.dmg`，arm64 + x64）** 安装包。
+  - 通过 GitHub Actions 自动产出 **Windows（`.exe` / `.msi`）** 与 **macOS Apple Silicon 专用版与通用版（`.dmg`）** 安装包。
 
 ## 未来规划：演进为完整外贸 ERP 系统
 
@@ -94,7 +110,7 @@ trade-doc-studio/
 │   ├── icons/                 # 跨平台应用图标
 │   └── src/lib.rs             # SQLite 读写、真实订单文件夹、路径安全校验与原生对话框命令
 ├── tests/e2e.mjs              # Playwright 全流程端到端测试
-└── .github/workflows/build.yml # Windows + macOS 通用版双平台 CI 自动构建
+└── .github/workflows/build.yml # Windows + macOS ARM64 / 通用版 CI 自动构建
 ```
 
 ## 本地开发与云端出包
@@ -111,7 +127,7 @@ npx tauri dev
 
 推送到 `main` 分支或打 `v*` 标签会自动触发 GitHub Actions 构建：
 - `windows-latest` → `.exe`（NSIS）/ `.msi`
-- `macos-latest` → 通用架构 `.dmg`（Apple Silicon + Intel）
+- macOS → Apple Silicon 专用及通用 `.dmg`（Apple Silicon + Intel）。默认使用 `macos-latest`，手动触发时可选 `macos-15-intel`。CI 会检查两个程序的 CPU 架构。
 
 ## 数据安全提示
 
