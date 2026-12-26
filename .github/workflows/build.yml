@@ -5,6 +5,14 @@ on:
     branches: ["main"]
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: macOS build host (use Intel when the ARM queue is full)
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-15-intel
 
 permissions:
   contents: write
@@ -18,7 +26,7 @@ jobs:
           - platform: windows-latest
             args: ""
             target_label: windows
-          - platform: macos-latest
+          - platform: ${{ inputs.macos_runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-latest' }}
             args: "--target universal-apple-darwin"
             target_label: macos-universal
 
@@ -36,7 +44,7 @@ jobs:
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ matrix.target_label == 'macos-universal' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
