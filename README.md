@@ -116,6 +116,10 @@ Pushing to `main` or creating a `v*` tag triggers `.github/workflows/build.yml` 
 - Strict offline CSP blocks all external network requests (only local Tauri IPC is permitted).
 - Never commit `database.sqlite`, JSON backups, `order.json`, or business attachments containing real bank accounts, SWIFT codes, company seals, or signatures to any Git repository.
 
+## [Contributors](https://github.com/Bruce-CHN-LY/trade-doc-studio/graphs/contributors)
+
+Maintained by [Bruce](https://github.com/Bruce-CHN-LY) with assistance from [OpenAI Codex](https://openai.com/codex/) and [Google Gemini](https://gemini.google.com/).
+
 ## License
 
 This project is open-source software licensed under the [MIT License](LICENSE).

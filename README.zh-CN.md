@@ -118,6 +118,10 @@ npx tauri dev
 - 本应用为严格离线设计，CSP 禁止一切外部网络请求，仅放行本地 Tauri IPC。
 - 请勿将 `database.sqlite`、JSON 整库备份、`order.json` 或包含真实银行账号、SWIFT、公章及签名图片的业务附件提交到任何 Git 仓库。
 
+## [Contributors](https://github.com/Bruce-CHN-LY/trade-doc-studio/graphs/contributors)
+
+项目由 [Bruce](https://github.com/Bruce-CHN-LY) 维护，[OpenAI Codex](https://openai.com/codex/) 和 [Google Gemini](https://gemini.google.com/) 参与辅助开发。
+
 ## 开源协议
 
 本项目基于 [MIT License](LICENSE) 开源。
