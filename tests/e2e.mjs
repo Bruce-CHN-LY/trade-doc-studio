@@ -179,7 +179,12 @@ try {
   await shot('03-orders');
 
   // 10. Verify Tauri 2 desktop bridge mock contract
-  const mockCalls = [];
+  // The browser mock cannot exercise AppKit. Guard the scheduling boundary as well.
+  const rust = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
+  for (const command of ['pick_and_set_data_root', 'save_file_dialog']) {
+    const body = rust.split('async fn ' + command + '(')[1]?.split('\n}')[0];
+    assert(body?.includes('spawn_blocking('), command + ' must run off the UI thread');
+  }
   await page.evaluate(() => {
     window.__mockCalls = [];
     window.__TAURI__ = {
@@ -188,7 +193,9 @@ try {
           window.__mockCalls.push({ cmd, args: Object.keys(args || {}) });
           if (cmd === 'get_app_status') return { configured: false, dataRoot: '', dbPath: '', lastExportDir: '', autoArchiveOnExport: false, os: 'windows' };
           if (cmd === 'use_default_data_root') return { configured: true, dataRoot: 'D:\\外贸订单档案', dbPath: 'D:\\外贸订单档案\\database.sqlite', lastExportDir: '', autoArchiveOnExport: false, os: 'windows' };
+          if (cmd === 'pick_and_set_data_root') return window.__pickedRoot ?? null;
           if (cmd === 'load_workspace_state') return null;
+          if (cmd === 'save_file_dialog' && window.__cancelSave) return { cancelled: true };
           if (cmd === 'save_workspace_state') return null;
           if (cmd === 'count_all_order_files') return {};
           if (cmd === 'save_file_dialog') return { cancelled: false, path: 'D:\\Exports\\test.docx', parentDir: 'D:\\Exports' };
@@ -208,6 +215,26 @@ try {
   assert.equal(afterRoot.dataRoot, 'D:\\外贸订单档案');
   assert(afterRoot.calls.includes('use_default_data_root'));
   assert(afterRoot.calls.includes('save_workspace_state'));
+
+  // Cancelling a switch must not reload the old workspace or overwrite edits.
+  await page.evaluate(() => { window.__mockCalls = []; storageModal(); });
+  await modalAction('pickDataRoot');
+  assert.deepEqual(await page.evaluate(() => window.__mockCalls.map(x => x.cmd)), ['pick_and_set_data_root']);
+  assert.equal(await page.evaluate(() => desk.dataRoot), afterRoot.dataRoot);
+  await page.evaluate(() => {
+    window.__pickedRoot = { configured: true, dataRoot: '/tmp/测试 目录', dbPath: '/tmp/测试 目录/database.sqlite' };
+  });
+  await modalAction('pickDataRoot');
+  await page.waitForFunction(() => window.__mockCalls.some(x => x.cmd === 'save_workspace_state'));
+  assert.equal(await page.evaluate(() => desk.dataRoot), '/tmp/测试 目录');
+  const cancelled = await page.evaluate(async () => {
+    window.__cancelSave = true;
+    const result = await desk.exportWithDialog({ bytes: new Uint8Array([1]), defaultName: 'test.docx' });
+    window.__cancelSave = false;
+    return result;
+  });
+  assert.deepEqual(cancelled, { saved: false, cancelled: true });
+  assert.equal(await page.evaluate(() => desk.lastExportDir), '');
 
   const saveRes = await page.evaluate(() => desk.exportWithDialog({
     bytes: new Uint8Array([1, 2, 3, 4]),

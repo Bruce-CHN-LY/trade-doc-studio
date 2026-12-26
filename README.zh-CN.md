@@ -8,9 +8,11 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(Universal)-245BD8)
 ![Stack](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%202%20%2B%20SQLite-192E40)
 ![UI](https://img.shields.io/badge/Frontend-Vanilla%20HTML%2FCSS%2FJS%20%2B%20Lucide-20866B)
-![Status](https://img.shields.io/badge/Status-v0.1.0%20Built-059669)
+![Status](https://img.shields.io/badge/Status-v0.1.1%20Built-059669)
 
 ---
+
+v0.1.1 修复了 macOS 选择数据目录或打开“另存为”时可能卡死的问题。取消更换目录时，工作台会保留当前编辑内容。
 
 ## 项目简介
 
@@ -20,7 +22,7 @@
 
 未来在现有单证与订单档案核心之上，计划进一步接入 **业务流程（审批流 / 采购与出运履约流）** 与 **CRM（线索、客户跟进、商机与售后管理）**，逐步演化为一套轻量化、本地可控的 **完整外贸 ERP 系统**。
 
-## 当前已实现功能（v0.1.0）
+## 当前已实现功能（v0.1.1）
 
 - **纯净空白开箱初始化**
   - 不包含任何预置示例企业、客户、商品、订单、Logo、公章或签名。

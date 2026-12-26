@@ -296,25 +296,33 @@ fn get_app_status(app: AppHandle) -> Result<AppStatus, String> {
     Ok(build_status(&cfg))
 }
 
+// Native dialogs need the main event loop to deliver their result. Keep both
+// blocking dialog calls on worker threads, including the file I/O that follows.
 #[tauri::command]
-fn pick_and_set_data_root(app: AppHandle) -> Result<AppStatus, String> {
-    let mut cfg = read_config(&app);
+async fn pick_and_set_data_root(app: AppHandle) -> Result<Option<AppStatus>, String> {
+    tauri::async_runtime::spawn_blocking(move || pick_data_root(&app))
+        .await
+        .map_err(|e| format!("选择目录任务失败: {e}"))?
+}
+
+fn pick_data_root(app: &AppHandle) -> Result<Option<AppStatus>, String> {
     let picked = app
         .dialog()
         .file()
         .set_title("选择外贸单证工作台的数据与档案总目录")
         .blocking_pick_folder();
     let Some(folder) = picked else {
-        return Ok(build_status(&cfg));
+        return Ok(None);
     };
     let path = folder
         .into_path()
         .map_err(|e| format!("无法解析所选目录: {e}"))?;
     let path_str = path.to_string_lossy().to_string();
     let _conn = open_db(&path_str)?;
+    let mut cfg = read_config(app);
     cfg.data_root = path_str;
-    write_config(&app, &cfg)?;
-    Ok(build_status(&cfg))
+    write_config(app, &cfg)?;
+    Ok(Some(build_status(&cfg)))
 }
 
 #[tauri::command]
@@ -651,14 +659,28 @@ fn open_data_root(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn save_file_dialog(
+async fn save_file_dialog(
     app: AppHandle,
     default_name: String,
     filter_name: String,
     extensions: Vec<String>,
     content_base64: String,
 ) -> Result<SaveDialogResult, String> {
-    let mut cfg = read_config(&app);
+    tauri::async_runtime::spawn_blocking(move || {
+        save_file_with_picker(&app, default_name, filter_name, extensions, content_base64)
+    })
+    .await
+    .map_err(|e| format!("另存为任务失败: {e}"))?
+}
+
+fn save_file_with_picker(
+    app: &AppHandle,
+    default_name: String,
+    filter_name: String,
+    extensions: Vec<String>,
+    content_base64: String,
+) -> Result<SaveDialogResult, String> {
+    let last_dir = read_config(app).last_export_dir;
     let bytes = B64
         .decode(content_base64.trim())
         .map_err(|e| format!("导出内容解码失败: {e}"))?;
@@ -667,8 +689,8 @@ fn save_file_dialog(
         .file()
         .set_title("选择保存位置")
         .set_file_name(&default_name);
-    if !cfg.last_export_dir.trim().is_empty() && Path::new(&cfg.last_export_dir).is_dir() {
-        builder = builder.set_directory(&cfg.last_export_dir);
+    if !last_dir.trim().is_empty() && Path::new(&last_dir).is_dir() {
+        builder = builder.set_directory(&last_dir);
     }
     let ext_refs: Vec<&str> = extensions.iter().map(|s| s.as_str()).collect();
     if !ext_refs.is_empty() {
@@ -687,10 +709,13 @@ fn save_file_dialog(
         .map_err(|e| format!("无法解析保存路径: {e}"))?;
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|e| format!("无法创建目标文件夹: {e}"))?;
-        cfg.last_export_dir = parent.to_string_lossy().to_string();
-        let _ = write_config(&app, &cfg);
     }
     fs::write(&path, bytes).map_err(|e| format!("保存文件失败: {e}"))?;
+    let mut cfg = read_config(app);
+    if let Some(parent) = path.parent() {
+        cfg.last_export_dir = parent.to_string_lossy().to_string();
+        let _ = write_config(app, &cfg);
+    }
     Ok(SaveDialogResult {
         cancelled: false,
         path: path.to_string_lossy().to_string(),

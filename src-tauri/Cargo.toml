@@ -1,6 +1,6 @@
 [package]
 name = "trade-doc-studio"
-version = "0.1.0"
+version = "0.1.1"
 description = "Export Doc Studio - Lightweight offline trade document & order archive desktop app"
 authors = ["Bruce"]
 license = "MIT"

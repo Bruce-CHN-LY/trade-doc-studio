@@ -8,9 +8,11 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(Universal)-245BD8)
 ![Stack](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%202%20%2B%20SQLite-192E40)
 ![UI](https://img.shields.io/badge/Frontend-Vanilla%20HTML%2FCSS%2FJS%20%2B%20Lucide-20866B)
-![Status](https://img.shields.io/badge/Status-v0.1.0%20Built-059669)
+![Status](https://img.shields.io/badge/Status-v0.1.1%20Built-059669)
 
 ---
+
+On macOS, v0.1.1 fixes a freeze when choosing a data folder or opening Save As. Cancelling a folder change keeps the current workspace open.
 
 ## Overview
 
@@ -20,7 +22,7 @@ It streamlines day-to-day export paperwork by reusing a single order dataset to 
 
 Built with clean separation between master data, document rendering, and order snapshots, Export Doc Studio serves as a practical foundation designed to expand into a **full-featured foreign-trade ERP** by integrating **business workflows (approvals & fulfillment)** and **CRM (leads, follow-ups, and customer lifecycle management)** in future milestones.
 
-## Implemented Features (v0.1.0)
+## Implemented Features (v0.1.1)
 
 - **Clean Blank Initialization**
   - Ships with zero pre-populated companies, customers, products, orders, logos, seals, or signatures.
