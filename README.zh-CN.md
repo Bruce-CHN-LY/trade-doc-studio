@@ -8,27 +8,27 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(ARM64%20%2B%20Universal)-245BD8)
 ![Stack](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%202%20%2B%20SQLite-192E40)
 ![UI](https://img.shields.io/badge/Frontend-Vanilla%20HTML%2FCSS%2FJS%20%2B%20Lucide-20866B)
-![Status](https://img.shields.io/badge/Status-v0.1.1%20Built-059669)
+![Status](https://img.shields.io/badge/Status-v0.1.2%20Built-059669)
 
 ---
 
-v0.1.1 修复了 macOS 选择数据目录或打开“另存为”时可能卡死的问题。取消更换目录时，工作台会保留当前编辑内容。“单证与界面外观”中的色块和单证预览已恢复实时配色。
+v0.1.2 修复了订单编辑页「商品明细」行末 `…` 按钮点击报错的问题，现可正常打开商品详情弹窗填写 HS 编码、产品图片、箱号/净重/毛重与单箱长宽高，并支持存为常用商品、复制行及删除后撤销；同时将三列尺寸网格与撤销按钮样式改为 CSS 类，兼容桌面打包 CSP 策略。
 
 ## 下载与安装
 
-| 设备 | 直接下载 v0.1.1 |
+| 设备 | 直接下载 v0.1.2 |
 | --- | --- |
-| 搭载 Apple 芯片的 Mac（M 系列） | [macOS ARM64 · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-arm64.dmg) |
-| Intel Mac 或需要兼容两种芯片的 Mac | [macOS Universal · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-universal.dmg) |
-| Windows x64 | [EXE](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.exe) · [MSI](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.msi) |
+| 搭载 Apple 芯片的 Mac（M 系列） | [macOS ARM64 · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-macos-arm64.dmg) |
+| Intel Mac 或需要兼容两种芯片的 Mac | [macOS Universal · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-macos-universal.dmg) |
+| Windows x64 | [EXE](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-windows-x64.exe) · [MSI](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-windows-x64.msi) |
 
 在 Mac 的苹果菜单中打开“关于本机”，查看芯片或处理器。退出旧版，打开 DMG，把 **Export Doc Studio** 拖入“应用程序”。首次使用时选择独立的数据目录，升级后如需重新选择，请指向原来的数据目录。
 
 Windows 用户可直接运行 EXE。批量部署可选 MSI。
 
-这些安装包未使用商业证书签名，macOS 版本未经 Apple 公证。系统可能会显示安全提示。请核对下载来源与 [SHA-256](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/SHA256SUMS.txt) 校验值。
+这些安装包未使用商业证书签名，macOS 版本未经 Apple 公证。系统可能会显示安全提示。请核对下载来源与 [SHA-256](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/SHA256SUMS.txt) 校验值。
 
-[发行说明](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/tag/v0.1.1)
+[发行说明](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/tag/v0.1.2)
 
 ## 项目简介
 
@@ -38,7 +38,7 @@ Windows 用户可直接运行 EXE。批量部署可选 MSI。
 
 未来在现有单证与订单档案核心之上，计划进一步接入 **业务流程（审批流 / 采购与出运履约流）** 与 **CRM（线索、客户跟进、商机与售后管理）**，逐步演化为一套轻量化、本地可控的 **完整外贸 ERP 系统**。
 
-## 当前已实现功能（v0.1.1）
+## 当前已实现功能（v0.1.2）
 
 - **纯净空白开箱初始化**
   - 不包含任何预置示例企业、客户、商品、订单、Logo、公章或签名。
@@ -56,7 +56,7 @@ Windows 用户可直接运行 EXE。批量部署可选 MSI。
   - 订单编辑页仅保留「选择企业 / 选择客户」下拉（旁置 `管理` / `+ 新建` 快捷按钮），装运区提供可选「本次临时收货地址」（仅本单有效，不污染客户库）。
   - 保存订单时自动冻结完整的企业快照（`firmSnapshot`）与客户快照（`customerSnapshot`）；日后修改主库不会串改历史单据，发现漂移时提示并支持手动同步。
 - **四单实时联动与多格式原生导出**
-  - 一套参数联动生成并实时 A4 预览 **QT / PI / CI / PL**，支持自动分页、标题单行防换行、动态 HS 编码列与 QT/PI 产品图列。
+  - 一套参数联动生成并实时 A4 预览 **QT / PI / CI / PL**，支持自动分页、标题单行防换行、动态 HS 编码列与 QT/PI 产品图列；点击商品行末 `…` 可补充编辑 HS 编码、产品图、箱号、净重/毛重与单箱长宽高，并支持存为常用商品、复制行及删除撤销。
   - **多格式导出**：打印 / PDF、原生可编辑 Word（`.docx` 及四单 ZIP）、原生含公式 Excel（`.xlsx` 及四单合一工作簿）、整单资料打包（`.zip`，含 `order.json` + 4 份 Word + 四单合一 Excel + 全部附件）、整库 JSON 备份恢复与旧版四单参数 Excel 导入。
   - 桌面版接入原生「另存为」对话框并记住上次导出目录，提供可选开关「导出时顺手归档一份到本单 `01_单证文件/`」。
 - **企业抬头、多币种定价与外观定制**

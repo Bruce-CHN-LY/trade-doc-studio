@@ -8,27 +8,27 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20(ARM64%20%2B%20Universal)-245BD8)
 ![Stack](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%202%20%2B%20SQLite-192E40)
 ![UI](https://img.shields.io/badge/Frontend-Vanilla%20HTML%2FCSS%2FJS%20%2B%20Lucide-20866B)
-![Status](https://img.shields.io/badge/Status-v0.1.1%20Built-059669)
+![Status](https://img.shields.io/badge/Status-v0.1.2%20Built-059669)
 
 ---
 
-On macOS, v0.1.1 fixes a freeze when choosing a data folder or opening Save As. Cancelling a folder change keeps the current workspace open. Color swatches and the live document preview now reflect the selected theme.
+v0.1.2 fixes a click error on the line-item `…` button in the order editor so the item detail modal opens reliably for editing HS codes, product photos, packing weights/dimensions, saving to the catalog, duplicating, and deleting with undo. It also moves the 3-column carton dimension grid and delete-undo toast styles to CSS classes for packaged desktop CSP compatibility.
 
 ## Download and install
 
-| Device | Download v0.1.1 |
+| Device | Download v0.1.2 |
 | --- | --- |
-| Apple Silicon Mac (M series) | [macOS ARM64 · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-arm64.dmg) |
-| Intel Mac or a mix of Intel and Apple Silicon Macs | [macOS Universal · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-macos-universal.dmg) |
-| Windows x64 | [EXE](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.exe) · [MSI](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/Export-Doc-Studio-0.1.1-windows-x64.msi) |
+| Apple Silicon Mac (M series) | [macOS ARM64 · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-macos-arm64.dmg) |
+| Intel Mac or a mix of Intel and Apple Silicon Macs | [macOS Universal · DMG](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-macos-universal.dmg) |
+| Windows x64 | [EXE](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-windows-x64.exe) · [MSI](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/Export-Doc-Studio-0.1.2-windows-x64.msi) |
 
 On a Mac, open **Apple menu → About This Mac** to check your chip or processor. Quit the old version, open the DMG and drag **Export Doc Studio** to Applications. Choose a dedicated data folder on first launch. If prompted after an upgrade, select your existing data folder.
 
 On Windows, run the EXE for a standard installation or use the MSI for managed deployment.
 
-The installers have no commercial code signature. The macOS builds are unnotarized. Your system may display a warning. Check the download source and verify the file against the [SHA-256](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.1/SHA256SUMS.txt) checksums.
+The installers have no commercial code signature. The macOS builds are unnotarized. Your system may display a warning. Check the download source and verify the file against the [SHA-256](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/download/v0.1.2/SHA256SUMS.txt) checksums.
 
-[Release notes](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/tag/v0.1.1)
+[Release notes](https://github.com/Bruce-CHN-LY/trade-doc-studio/releases/tag/v0.1.2)
 
 ## Overview
 
@@ -38,7 +38,7 @@ It streamlines day-to-day export paperwork by reusing a single order dataset to 
 
 Built with clean separation between master data, document rendering, and order snapshots, Export Doc Studio serves as a practical foundation designed to expand into a **full-featured foreign-trade ERP** by integrating **business workflows (approvals & fulfillment)** and **CRM (leads, follow-ups, and customer lifecycle management)** in future milestones.
 
-## Implemented Features (v0.1.1)
+## Implemented Features (v0.1.2)
 
 - **Clean Blank Initialization**
   - Ships with zero pre-populated companies, customers, products, orders, logos, seals, or signatures.
@@ -56,7 +56,7 @@ Built with clean separation between master data, document rendering, and order s
   - The order editor uses dropdown selectors with quick *Manage / + New* buttons and an optional per-order *Temporary Consignee Address* (without mutating the customer library).
   - Saving an order freezes full `firmSnapshot` and `customerSnapshot` records so future master-data edits never alter historical documents; drift is detected with an optional manual sync button.
 - **Synchronized 4-Doc Engine & Multi-Format Native Export**
-  - Real-time A4 preview for **QT / PI / CI / PL** with automatic pagination, single-line non-wrapping document titles, optional dynamic HS Code column, and optional QT/PI product photo column.
+  - Real-time A4 preview for **QT / PI / CI / PL** with automatic pagination, single-line non-wrapping document titles, optional dynamic HS Code column, and optional QT/PI product photo column. Click `…` at the end of any line item to edit HS code, product photo, carton numbers, net/gross weights, carton dimensions (`L × W × H`), save to catalog, duplicate, or delete (with undo).
   - Export to **Print / PDF**, native editable **Word (`.docx` & 4-doc `.zip`)**, native formula-driven **Excel (`.xlsx` & 4-in-1 workbook)**, complete **Order Pack (`.zip`)**, full JSON backup/restore, and legacy Excel parameter import.
   - Desktop builds use native *Save As* dialogs (remembering the last export folder) with an optional toggle to auto-archive a copy into the order's `01_单证文件/` folder.
 - **Branding, Multi-Currency Pricing & Live Appearance**
