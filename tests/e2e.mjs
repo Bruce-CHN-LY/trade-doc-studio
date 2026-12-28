@@ -31,6 +31,7 @@ try {
   // Exercise the style nonce added by Tauri in a packaged app. A nonce in
   // style-src makes its unsafe-inline fallback ineffective for style attributes.
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 920 } });
+  desktop.on('pageerror', e => errors.push('DESKTOP_PAGEERROR: ' + e.message));
   const { app } = JSON.parse(fs.readFileSync('src-tauri/tauri.conf.json', 'utf8'));
   const policy = app.security.csp.replace("style-src 'unsafe-inline'", "style-src 'unsafe-inline' 'nonce-cHJldmlldw=='");
   const packaged = fs.readFileSync(htmlPath, 'utf8').replace('<style>', '<style nonce="cHJldmlldw==">');
@@ -52,6 +53,13 @@ try {
   await checkPreview('rgb(41, 61, 80)', 'rgb(196, 93, 32)');
   await desktop.locator('[data-home-hex="primary"]').fill('#012345');
   await checkPreview('rgb(1, 35, 69)', 'rgb(196, 93, 32)');
+  await desktop.locator('[data-action="newOrderBlank"]').first().click();
+  await desktop.locator('#sec-items [data-action="addItem"]').click();
+  await desktop.locator('#sec-items [data-action="item:0"]').click();
+  assert.equal(await desktop.locator('#modal').evaluate(el => el.open), true, 'Item modal must open under desktop CSP');
+  const dimCols = await desktop.locator('#modal .grid.extra.cols-3').evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length);
+  assert.equal(dimCols, 3, 'L/W/H dimensions row must render 3 columns under desktop CSP');
   await desktop.close();
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 920 } });
@@ -159,6 +167,32 @@ try {
   await page.locator('#editor [data-action="catalog"]').click();
   await page.locator('#modal [data-action^="pickCat:"]').first().click();
   await modalAction('done');
+
+  // Verify line-item "..." button opens detail modal without error, edits, copies, deletes, and undoes
+  await page.locator('#sec-items [data-action="item:0"]').click();
+  assert.equal(await page.locator('#modal').evaluate(el => el.open), true, 'Item detail modal must open on "..." click');
+  assert((await page.locator('#modalTitle').innerText()).includes('商品明细'), 'Modal title must show 商品明细');
+  await page.locator('#modal [data-key="box"]').fill('1-2');
+  await page.locator('#modal [data-key="pkg"]').fill('2');
+  await page.locator('#modal [data-key="nw"]').fill('40');
+  await page.locator('#modal [data-key="gw"]').fill('45');
+  await page.locator('#modal [data-key="l"]').fill('60');
+  await page.locator('#modal [data-key="w"]').fill('40');
+  await page.locator('#modal [data-key="h"]').fill('30');
+  assert.equal(await page.evaluate(() => state.items[0].box), '1-2');
+  assert.equal(await page.evaluate(() => state.items[0].gw), '45');
+  await modalAction('saveCat');
+  await modalAction('copy');
+  assert.equal(await page.evaluate(() => state.items.length), 2, 'Copy inside item modal must duplicate row');
+  assert.equal(await page.evaluate(() => state.items[1].box), '', 'Copied row must clear box number');
+  await page.locator('#sec-items [data-action="item:1"]').click();
+  await modalAction('del');
+  assert.equal(await page.evaluate(() => state.items.length), 1, 'Delete inside item modal must remove row');
+  await page.locator('#toast [data-action="undo"]').click();
+  assert.equal(await page.evaluate(() => state.items.length), 2, 'Undo toast must restore deleted row');
+  await page.locator('#sec-items [data-action="item:1"]').click();
+  await modalAction('del');
+  assert.equal(await page.evaluate(() => state.items.length), 1);
 
   // Verify DRAFT checkbox inside editor (default unchecked = formal official doc)
   assert.equal(await page.locator('#draftChk').isChecked(), false);

@@ -594,10 +594,11 @@ function saveItemToCatalog(idx){
  saveLocal();editor()
 }
 function rowForm(i){
+ if(!Number.isInteger(i)||i<0||!state.items[i])return;
  editRow=i;let x=state.items[i],code=state.currency;
  let h=(k,label,ph='',wide=false)=>'<label class="'+(wide?'wide':'')+'">'+label+'<input data-i="'+i+'"'+attr(k)+' placeholder="'+esc(ph)+'" value="'+esc(x[k])+'" maxlength="'+(k==='name'?260:40)+'"></label>';
  const imgBox='<div class="wide"><label>产品图片（可选）</label><div class="item-img-box">'+(x.img?'<img src="'+esc(x.img)+'" alt="产品图">':'<div class="item-img-placeholder">'+ic('Image')+'</div>')+'<div class="item-img-actions"><div class="row">'+link('uploadItemImg',x.img?'更换图片':'上传产品图','ImagePlus')+(x.img?link('removeItemImg','移除图片','Trash2','danger'):'')+'</div><span>任意商品添加图片后，报价单 (QT) 和形式发票 (PI) 会自动显示图片列；留空则不显示。</span></div></div></div>';
- show('商品明细  /  '+(i+1),grid(h('name','品名及规格','',true),h('hs','HS 编码（可选）','如 8514.39.00，留空不显示'),h('unit','计量单位','PCS / SET'),h('rate','单价 ('+code+')'),h('q','订购数量'),h('s','本批实发数量','未发填 0'),imgBox)+'<h4>本批包装</h4>'+grid(h('box','箱号范围','1–4'),h('pkg','箱数'),h('nw','该行总净重 (kg)'),h('gw','该行总毛重 (kg)'))+'<div class="grid extra" style="grid-template-columns:repeat(3,1fr)">'+h('l','长 (cm)')+h('w','宽 (cm)')+h('h','高 (cm)')+'</div><p class="caption">长、宽、高按单箱填写。不同箱型分行录入，避免重复统计箱号。</p>'+action('done','完成')+action('saveCat','存为常用','')+action('copy','复制','')+action('del','删除','danger'))
+ show('商品明细  /  '+(i+1),grid(h('name','品名及规格','',true),h('hs','HS 编码（可选）','如 8514.39.00，留空不显示'),h('unit','计量单位','PCS / SET'),h('rate','单价 ('+code+')'),h('q','订购数量'),h('s','本批实发数量','未发填 0'),imgBox)+'<h4>本批包装</h4>'+grid(h('box','箱号范围','1–4'),h('pkg','箱数'),h('nw','该行总净重 (kg)'),h('gw','该行总毛重 (kg)'))+'<div class="grid extra cols-3">'+h('l','长 (cm)')+h('w','宽 (cm)')+h('h','高 (cm)')+'</div><p class="caption">长、宽、高按单箱填写。不同箱型分行录入，避免重复统计箱号。</p>'+action('done','完成')+action('saveCat','存为常用','')+action('copy','复制','')+action('del','删除','danger'))
 }
 function importRows(){
  let lines=$('pasteText').value.trimEnd().split(/\r?\n/).filter(s=>s.trim());
@@ -963,12 +964,12 @@ document.addEventListener('click',e=>{
   notify('已从商品库删除');
   break
  }
- case 'item':rowForm(i);break;
+ case 'item':{const idx=Number(k);if(Number.isInteger(idx)&&state.items[idx])rowForm(idx);break}
  case 'uploadItemImg':$('itemImgFile').click();break;
  case 'removeItemImg':if(editRow>=0&&state.items[editRow]){state.items[editRow].img='';changed(true);rowForm(editRow);notify('已移除产品图片')}break;
  case 'done':closeModal();if(appMode==='editor')editor();break;
- case 'copy':state.items.splice(id+1,0,{...state.items[id],box:''});closeModal();changed(true);break;
- case 'del':{const item=state.items.splice(id,1)[0];closeModal();changed(true);undo={item,id,order:state};$('toast').hidden=false;clearTimeout(task);$('toast').innerHTML='已移除商品　<button style="color:#9bd3ff" data-action="undo">撤销</button>';task=setTimeout(()=>$('toast').hidden=true,6000);break}
+ case 'copy':if(id>=0&&state.items[id]){state.items.splice(id+1,0,{...state.items[id],box:''});closeModal();changed(true)}break;
+ case 'del':if(id>=0&&state.items[id]){const item=state.items.splice(id,1)[0];closeModal();changed(true);undo={item,id,order:state};$('toast').hidden=false;clearTimeout(task);$('toast').innerHTML='已移除商品　<button class="toast-undo" data-action="undo">撤销</button>';task=setTimeout(()=>$('toast').hidden=true,6000)}break;
  case 'undo':if(undo&&undo.order===state){state.items.splice(undo.id,0,undo.item);undo=null;changed(true);$('toast').hidden=true}break;
  case 'paste':show('批量粘贴商品','<p>从 Excel 复制明细，不含表头。前三列依次为品名、订购量、单价。可继续填写单位、实发量、箱号、箱数、净重、毛重、长、宽、高、HS编码。</p><textarea id="pasteText" rows="7" placeholder="商品名称\t数量\t单价"></textarea><label class="checkline"><input type="checkbox" id="replace">替换当前全部商品</label><div class="danger" id="pasteError"></div>'+action('append','导入明细'));break;
  case 'append':importRows();break;

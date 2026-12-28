@@ -376,7 +376,7 @@ function catalogFormModal(id=''){
  const otherCurGrid='<div class="fx-box" style="margin-top:12px;margin-bottom:4px"><div class="fx-head"><strong>其他币种自定义单价（可选，优先于汇率折算）</strong></div><div class="fx-grid">'+
   CURRENCIES.filter(x=>x.code!==pCur).map(x=>'<label>'+x.code+' 单价<input data-pprice="'+x.code+'" inputmode="decimal" maxlength="13" placeholder="留空则折算" value="'+esc(customPrices[x.code]||'')+'"></label>').join('')+
  '</div></div>';
- show(isNew?'新增常用商品':'编辑常用商品','<div class="item-img-box" id="catImgBox" style="margin-bottom:12px">'+catImgBoxHtml()+'</div>'+grid(inp('name','品名及规格','',true),inp('hs','HS 编码','如 8514.39.00'),inp('unit','计量单位','PCS / SET'),'<div class="wide cur-price-row">'+curSelect+inp('rate','默认参考单价','如 680.00')+'</div>')+otherCurGrid+'<h4>包装参考（可选）</h4>'+grid(inp('nw','参考净重 (kg)'),inp('gw','参考毛重 (kg)'))+'<div class="grid extra" style="grid-template-columns:repeat(3,1fr)">'+inp('l','长 (cm)')+inp('w','宽 (cm)')+inp('h','高 (cm)')+'</div><div class="form-acts">'+action('submitCatForm:'+(isNew?'':esc(c.id)),'保存商品')+action('catalog','返回商品库','')+'</div>');
+ show(isNew?'新增常用商品':'编辑常用商品','<div class="item-img-box" id="catImgBox" style="margin-bottom:12px">'+catImgBoxHtml()+'</div>'+grid(inp('name','品名及规格','',true),inp('hs','HS 编码','如 8514.39.00'),inp('unit','计量单位','PCS / SET'),'<div class="wide cur-price-row">'+curSelect+inp('rate','默认参考单价','如 680.00')+'</div>')+otherCurGrid+'<h4>包装参考（可选）</h4>'+grid(inp('nw','参考净重 (kg)'),inp('gw','参考毛重 (kg)'))+'<div class="grid extra cols-3">'+inp('l','长 (cm)')+inp('w','宽 (cm)')+inp('h','高 (cm)')+'</div><div class="form-acts">'+action('submitCatForm:'+(isNew?'':esc(c.id)),'保存商品')+action('catalog','返回商品库','')+'</div>');
 }
 function startBlankOrder(){
  const nums=nextDocNumbers();
